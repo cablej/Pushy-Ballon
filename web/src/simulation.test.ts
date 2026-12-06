@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advance, BALLOON_X, createFlight, difficulty, HEIGHT, MAX_SCALE, MIN_SCALE, push } from './simulation';
+import { advance, BALLOON_X, createFlight, difficulty, FIRST_BIRD_METER, HEIGHT, MAX_SCALE, MIN_SCALE, push } from './simulation';
 
 describe('Pushy Balloon flight', () => {
   it('counts meters, drifts downward, and shrinks without a push', () => {
@@ -44,6 +44,20 @@ describe('Pushy Balloon flight', () => {
     }
     expect(flight.status).toBe('flying');
     expect(flight.meters).toBe(7);
+  });
+
+  it('spawns the first hazard bird at the cutoff, not before', () => {
+    const flight = createFlight();
+    while (flight.meters < FIRST_BIRD_METER - 1 && flight.status === 'flying') {
+      push(flight);
+      advance(flight, 1);
+    }
+    expect(flight.meters).toBe(FIRST_BIRD_METER - 1);
+    expect(flight.birds).toHaveLength(0);
+    push(flight);
+    advance(flight, 1);
+    expect(flight.meters).toBe(FIRST_BIRD_METER);
+    expect(flight.birds).toHaveLength(1);
   });
 
   it('keeps perfectly sustained flight bounded through 100 meters', () => {

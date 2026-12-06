@@ -3,6 +3,7 @@ export const HEIGHT = 568;
 export const BALLOON_X = WIDTH / 2;
 export const SPIKE_HEIGHT = 40;
 export const SPIKE_WIDTH = SPIKE_HEIGHT * 131 / 51;
+export const FIRST_BIRD_METER = 8;
 
 const GRAVITY_DRIFT = 120;
 const PUSH_DISTANCE = 100;
@@ -82,7 +83,8 @@ export function advance(flight: Flight, elapsed: number): void {
     flight.spikes = flight.spikes.filter(x => x + SPIKE_WIDTH / 2 >= 0);
     if (flight.meters > previousMeters) {
       flight.spikes.push(WIDTH - WIDTH % Math.floor(SPIKE_WIDTH) + SPIKE_WIDTH);
-      if (flight.meters === 8 || (flight.meters > 8 && flight.meters % hazard.birdInterval === 0)) {
+      if (flight.meters === FIRST_BIRD_METER ||
+          (flight.meters > FIRST_BIRD_METER && flight.meters % hazard.birdInterval === 0)) {
         const lane = flight.meters % 2 === 0 ? -1 : 1;
         if (!flight.birds.some(bird => bird.x > WIDTH * 0.65)) {
           flight.birds.push({ x: WIDTH + 48, y: HEIGHT / 2 + lane * 140, lane });

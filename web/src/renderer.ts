@@ -13,7 +13,7 @@ import bird7 from '../../Pushy Ballon/Images.xcassets/bird.atlas/bird7.png';
 import bird8 from '../../Pushy Ballon/Images.xcassets/bird.atlas/bird8.png';
 import bubbleUrl from '../../Pushy Ballon/bubble.png';
 import shredsUrl from '../../balloonShreds.png';
-import { BALLOON_X, difficulty, type Flight, HEIGHT, SPIKE_WIDTH, WIDTH } from './simulation';
+import { BALLOON_X, difficulty, FIRST_BIRD_METER, type Flight, HEIGHT, SPIKE_WIDTH, WIDTH } from './simulation';
 
 function bitmap(src: string): HTMLImageElement {
   const image = new Image();
@@ -65,7 +65,7 @@ export function createRenderer(canvas: HTMLCanvasElement): (flight: Flight) => v
 
     const bird = birds[Math.floor(time * 10) % birds.length];
     if (ready(bird)) {
-      if (flight.meters < 8) ctx.drawImage(bird, (WIDTH - 95) / 2, (HEIGHT - 86) / 2, 95, 86);
+      if (flight.meters < FIRST_BIRD_METER) ctx.drawImage(bird, (WIDTH - 95) / 2, (HEIGHT - 86) / 2, 95, 86);
       for (const hazard of flight.birds) ctx.drawImage(bird, hazard.x - 33, hazard.y - 30, 66, 60);
     }
 
