@@ -12,7 +12,9 @@ npm ci
 npm run dev
 ```
 
-Open the URL Vite prints. Select **Start flight**, then press **Space**, click the playfield, or tap it to push. The game saves your longest flight in this browser when local storage is available. The web port preserves the original portrait playfield, shrinking and growing balloon, scrolling spike rows, and original PNG sprites and backgrounds.
+Open the URL Vite prints. Flight begins immediately and restarts automatically when the balloon pops, just as in the original. Press **Space**, click, or tap to push. The web port uses the original 320 × 568 portrait playfield, sprites, and backgrounds. It saves your longest flight locally without adding an onscreen record.
+
+The balloon grows when pushed, but cannot grow indefinitely. On longer flights, birds cross the playfield, the spike rows narrow the gap, and periodic winds change how quickly the balloon drifts.
 
 Run `npm test` for the simulation tests and `npm run build` to produce a static site in `web/dist/`. Run `npm run preview` to preview that build.
 

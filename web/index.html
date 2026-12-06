@@ -3,31 +3,11 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#142945" />
+    <meta name="theme-color" content="#000000" />
     <title>Pushy Balloon</title>
   </head>
   <body>
-    <main>
-      <div class="arcade">
-        <header class="masthead">
-          <div class="brand"><span class="mark" aria-hidden="true">↑</span> PUSHY BALLOON</div>
-          <div class="record"><span>BEST FLIGHT</span><strong id="best">0 m</strong></div>
-        </header>
-        <section class="stage" aria-label="Pushy Balloon game">
-          <canvas id="game" width="390" height="680" aria-label="A balloon flies between rows of spikes"></canvas>
-          <div class="distance" id="distance" aria-hidden="true" hidden><span>FLIGHT</span><strong>0 m</strong></div>
-          <div class="overlay" id="overlay">
-            <div class="card">
-              <p class="eyebrow" id="eyebrow">THE BALLOON ARCADE</p>
-              <h1 id="title">Pushy<br />Balloon</h1>
-              <p id="prompt">Give the balloon a push to keep it afloat. Stay clear of the spikes!</p>
-              <button id="start" type="button">Start flight <span aria-hidden="true">›</span></button>
-            </div>
-          </div>
-        </section>
-        <footer><kbd>Space</kbd><span>or tap the playfield to push</span></footer>
-      </div>
-    </main>
+    <canvas id="game" width="320" height="568" aria-label="Pushy Balloon. Tap or press Space to push the balloon."></canvas>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

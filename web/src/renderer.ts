@@ -11,7 +11,9 @@ import bird5 from '../../Pushy Ballon/Images.xcassets/bird.atlas/bird5.png';
 import bird6 from '../../Pushy Ballon/Images.xcassets/bird.atlas/bird6.png';
 import bird7 from '../../Pushy Ballon/Images.xcassets/bird.atlas/bird7.png';
 import bird8 from '../../Pushy Ballon/Images.xcassets/bird.atlas/bird8.png';
-import { BALLOON_X, type Flight, HEIGHT, SPIKE_HEIGHT, SPIKE_WIDTH, WIDTH } from './simulation';
+import bubbleUrl from '../../Pushy Ballon/bubble.png';
+import shredsUrl from '../../balloonShreds.png';
+import { BALLOON_X, difficulty, type Flight, HEIGHT, SPIKE_WIDTH, WIDTH } from './simulation';
 
 function bitmap(src: string): HTMLImageElement {
   const image = new Image();
@@ -21,18 +23,20 @@ function bitmap(src: string): HTMLImageElement {
 
 const balloon = bitmap(balloonUrl);
 const spike = bitmap(spikeUrl);
+const bubble = bitmap(bubbleUrl);
+const shreds = bitmap(shredsUrl);
 const birds = [bird1, bird2, bird3, bird4, bird5, bird6, bird7, bird8].map(bitmap);
 const layers = [
-  { sprite: bitmap(backgroundUrl), speed: 13 },
-  { sprite: bitmap(middleUrl), speed: 31 },
-  { sprite: bitmap(foregroundUrl), speed: 58 },
+  { sprite: bitmap(backgroundUrl), speed: 33 },
+  { sprite: bitmap(middleUrl), speed: 63 },
+  { sprite: bitmap(foregroundUrl), speed: 120 },
 ];
 
 function ready(image: HTMLImageElement): boolean {
   return image.complete && image.naturalWidth !== 0;
 }
 
-export function createRenderer(canvas: HTMLCanvasElement): (flight: Flight, time: number) => void {
+export function createRenderer(canvas: HTMLCanvasElement): (flight: Flight) => void {
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Canvas 2D is unavailable');
   function resize() {
@@ -44,71 +48,79 @@ export function createRenderer(canvas: HTMLCanvasElement): (flight: Flight, time
   new ResizeObserver(resize).observe(canvas);
   resize();
 
-  return (flight, time) => {
+  return flight => {
+    const time = flight.seconds + flight.poppedFor;
     ctx.setTransform(canvas.width / WIDTH, 0, 0, canvas.height / HEIGHT, 0, 0);
-    ctx.fillStyle = '#72c0e5';
+    ctx.fillStyle = '#fff';
     ctx.fillRect(0, 0, WIDTH, HEIGHT);
 
     for (const { sprite, speed } of layers) {
       if (!ready(sprite)) continue;
-      const tileWidth = HEIGHT * sprite.naturalWidth / sprite.naturalHeight;
-      const offset = (flight.seconds * speed) % tileWidth;
-      for (let x = -offset; x < WIDTH; x += tileWidth) {
-        ctx.drawImage(sprite, x, 0, tileWidth + 0.5, HEIGHT);
-      }
+      const w = sprite.naturalWidth;
+      const h = sprite.naturalHeight;
+      let x = (WIDTH - w) / 2 - (time * speed) % w;
+      while (x + w <= 0) x += w;
+      for (; x < WIDTH; x += w) ctx.drawImage(sprite, x, (HEIGHT - h) / 2);
     }
 
     const bird = birds[Math.floor(time * 10) % birds.length];
-    if (ready(bird)) ctx.drawImage(bird, WIDTH / 2 + 22, HEIGHT / 2 - 68, 70, 64);
-
-    if (ready(spike)) {
-      for (const x of flight.spikes) {
-        ctx.drawImage(spike, x - SPIKE_WIDTH / 2, HEIGHT - SPIKE_HEIGHT, SPIKE_WIDTH, SPIKE_HEIGHT);
-        ctx.save();
-        ctx.translate(x, SPIKE_HEIGHT);
-        ctx.rotate(Math.PI);
-        ctx.drawImage(spike, -SPIKE_WIDTH / 2, 0, SPIKE_WIDTH, SPIKE_HEIGHT);
-        ctx.restore();
-      }
+    if (ready(bird)) {
+      if (flight.meters < 8) ctx.drawImage(bird, (WIDTH - 95) / 2, (HEIGHT - 86) / 2, 95, 86);
+      for (const hazard of flight.birds) ctx.drawImage(bird, hazard.x - 33, hazard.y - 30, 66, 60);
     }
 
-    if (flight.status === 'popped') {
-      const age = flight.poppedFor;
-      ctx.globalAlpha = Math.max(0, 1 - age);
-      for (let i = 0; i < 12; i++) {
-        const angle = i * Math.PI / 6;
-        const distance = age * (70 + (i % 4) * 35);
-        ctx.fillStyle = ['#ba1d45', '#f85a61', '#ffd8ae'][i % 3];
-        ctx.beginPath();
-        ctx.arc(BALLOON_X + Math.cos(angle) * distance, flight.y + Math.sin(angle) * distance, 3 + i % 3, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.globalAlpha = 1;
-      return;
-    }
+    ctx.fillStyle = '#fff';
+    ctx.font = '900 36px "Avenir Next", Arial, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+    const label = `${flight.meters}m`;
+    const metrics = ctx.measureText(label);
+    ctx.fillText(label, WIDTH / 2, 60 + (metrics.actualBoundingBoxAscent + metrics.actualBoundingBoxDescent) / 2);
 
-    ctx.strokeStyle = '#fff9d8aa';
-    ctx.lineWidth = 2;
-    ctx.lineCap = 'round';
-    for (let i = 0; i < 9; i++) {
-      const phase = (time * (40 + i * 4) + i * 15) % 113;
-      const x = BALLOON_X - 28 - phase;
-      const y = flight.y + 8 + Math.sin(i * 1.7) * (phase / 3 + 6);
-      ctx.globalAlpha = (1 - phase / 113) * 0.85;
-      ctx.beginPath();
-      ctx.moveTo(x, y);
-      ctx.lineTo(x - 5 - i % 4, y + 2);
-      ctx.stroke();
-    }
-    ctx.globalAlpha = 1;
-
-    if (ready(balloon)) {
+    if (flight.status === 'flying' && ready(balloon)) {
       ctx.save();
       ctx.translate(BALLOON_X, flight.y);
       ctx.rotate(flight.rotation);
       ctx.scale(flight.scale, flight.scale);
       ctx.drawImage(balloon, -45, -60, 90, 120);
       ctx.restore();
+    }
+
+    if (flight.status === 'flying' && ready(bubble)) {
+      for (let i = 0; i < 15; i++) {
+        const age = ((time + i / 15) % 1);
+        const angle = flight.rotation + Math.PI / 2 + Math.sin(i * 1.9) * 0.2;
+        const size = 8 + i % 6;
+        ctx.globalAlpha = 0.8 - (i % 4) * 0.13;
+        ctx.drawImage(bubble, BALLOON_X - 50 + age * Math.cos(angle) * 80, flight.y - 14 + age * Math.sin(angle) * 80, size, size);
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    if (ready(spike)) {
+      const { spikeHeight } = difficulty(flight.meters);
+      for (const x of flight.spikes) {
+        ctx.drawImage(spike, x - SPIKE_WIDTH / 2, HEIGHT - spikeHeight, SPIKE_WIDTH, spikeHeight);
+        ctx.save();
+        ctx.translate(x, spikeHeight);
+        ctx.rotate(Math.PI);
+        ctx.drawImage(spike, -SPIKE_WIDTH / 2, 0, SPIKE_WIDTH, spikeHeight);
+        ctx.restore();
+      }
+    }
+
+    if (flight.status === 'popped' && flight.poppedFor < 0.28 && ready(shreds)) {
+      const age = flight.poppedFor;
+      for (let i = 0; i < 28; i++) {
+        const angle = i * Math.PI / 14;
+        const distance = (age % 0.03) * (375 + i % 7 * 80);
+        ctx.save();
+        ctx.translate(BALLOON_X + Math.cos(angle) * distance, flight.y + Math.sin(angle) * distance);
+        ctx.rotate(angle * 3.1);
+        ctx.globalAlpha = Math.max(0, 0.95 - age * 3);
+        ctx.drawImage(shreds, -12, -6, 24, 12);
+        ctx.restore();
+      }
     }
   };
 }
